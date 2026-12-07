@@ -1,0 +1,41 @@
+Move/recategorize blocks across both `c:\bipin\uiable-internal` and `c:\bipin\uiable-landings`.
+
+Blocks to move:
+- <old-category>-<N> -> <target-category>
+- (add more lines if moving multiple blocks)
+
+Instructions:
+1. Inspect `c:\bipin\uiable-internal\src\components\uiable\blocks\<target-category>`:
+   - If the category exists, find the highest existing block number and assign the next sequential number (`<target-category>-<next>`).
+   - If the category does NOT exist, create it:
+     a. Create `src/components/uiable/blocks/<target-category>/`.
+     b. Create `src/data/blocks/<target-category>.ts` (matching the `CategoryInfo` structure of existing category files) and register it in `src/data/blocks/index.ts` (`blockCategoryInfoMap`).
+     c. Add the category entry to `NAV_BLOCKS` in `src/components-grid.ts` (alphabetical order under the appropriate section).
+     d. Add a category SVG entry in `src/components/category-dynamic-svg.tsx` if needed.
+     e. Start numbering moved blocks at `<target-category>-1`.
+
+2. Move each block in `c:\bipin\uiable-internal`:
+   - Move `src/components/uiable/blocks/<old-category>/<old-category>-<N>/` to `src/components/uiable/blocks/<target-category>/<target-category>-<M>/`.
+   - Rename `<old-category>-<N>.tsx` to `<target-category>-<M>.tsx` and update the exported component name (e.g. `Feature21` -> `AboutUs1`).
+   - Update internal relative/self-references inside the moved folder if any.
+   - Update `src/data/block-sequences.json` (remove `<old-category>-<N>` from `<old-category>` and add `<target-category>-<M>` to `<target-category>`).
+   - Update `src/data/free-blocks.json` (if `<old-category>-<N>` was listed there, move it as `<target-category>-<M>` under `<target-category>`).
+   - Search `c:\bipin\uiable-internal\src` for any remaining references to `<old-category>-<N>` or `<old-category>/<old-category>-<N>` and update them where appropriate (leave historical `changelog-data.ts` entries untouched unless asked).
+
+3. Regenerate, format & verify in `c:\bipin\uiable-internal`:
+   - Run `npm run registry:generate`
+   - Run `node src/scripts/generate-counts.mjs`
+   - Run `npm run registry:build`
+   - Run `node src/scripts/update-readme.mjs`
+   - Run `npm run format`
+   - Run `npm run type-check` and fix any errors.
+
+4. Sync the same move in `c:\bipin\uiable-landings`:
+   - Search all of `c:\bipin\uiable-landings` for `<old-category>/<old-category>-<N>` and `<old-category>-<N>`.
+   - For every landing that uses it:
+     a. Move/rename `<landing>/src/components/uiable/blocks/<old-category>/<old-category>-<N>/` to `<landing>/src/components/uiable/blocks/<target-category>/<target-category>-<M>/` (and rename the `.tsx` file and component name to match).
+     b. Update all `import` paths in that landing's `src/` files from `@/components/uiable/blocks/<old-category>/<old-category>-<N>/<old-category>-<N>` to `@/components/uiable/blocks/<target-category>/<target-category>-<M>/<target-category>-<M>`.
+   - Verify affected landings have no broken imports or TypeScript errors.
+
+5. Report:
+   - List each block's old ID -> new ID, whether a new category was created, and every landing updated in `uiable-landings`.
